@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebYes + WebYes Accessibility — $5K MRR Growth Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3347;
+    --text: #e8eaf0;
+    --muted: #8892a4;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --pink: #ec4899;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ---------- HEADER ---------- */
+  .header {
+    background: linear-gradient(135deg, #1a1d27 0%, #1e1b3a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .header-left h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: #fff;
+  }
+  .header-left p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-purple { background: rgba(108,99,255,0.15); color: #a09aff; border: 1px solid rgba(108,99,255,0.3); }
+  .badge-green  { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+  .badge-amber  { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .badge-blue   { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .badge-pink   { background: rgba(236,72,153,0.15); color: #f472b6; border: 1px solid rgba(236,72,153,0.3); }
+  .badge-teal   { background: rgba(0,212,170,0.15); color: #2dd4bf; border: 1px solid rgba(0,212,170,0.3); }
+
+  .header-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* ---------- LAYOUT ---------- */
+  .container { max-width: 1400px; margin: 0 auto; padding: 32px 40px; }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .card-sm {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+
+  /* ---------- MRR METRICS ---------- */
+  .metric-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .metric-value {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #fff;
+  }
+  .metric-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .metric-accent { color: var(--accent2); }
+  .metric-warn   { color: var(--warn); }
+  .metric-green  { color: var(--green); }
+
+  /* Progress bar */
+  .progress-wrap { margin-top: 14px; }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 10px;
+    background: var(--surface2);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #6c63ff, #00d4aa);
+    transition: width 0.8s ease;
+  }
+
+  /* ---------- FUNNEL MATH ---------- */
+  .funnel-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .funnel-row:last-child { border-bottom: none; }
+  .funnel-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .funnel-text { flex: 1; }
+  .funnel-text strong { display: block; font-size: 13px; color: var(--text); }
+  .funnel-text span { font-size: 12px; color: var(--muted); }
+  .funnel-num {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    text-align: right;
+    letter-spacing: -0.5px;
+  }
+  .funnel-num small { font-size: 11px; font-weight: 500; color: var(--muted); display: block; }
+
+  /* ---------- CHANNEL MAP ---------- */
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .channel-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .channel-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .channel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .channel-name {
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .channel-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .channel-pct {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+  .channel-mrr {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .channel-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin: 10px 0 12px;
+    overflow: hidden;
+  }
+  .channel-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+  }
+  .channel-activities {
+    list-style: none;
+  }
+  .channel-activities li {
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 3px 0;
+    padding-left: 14px;
+    position: relative;
+  }
+  .channel-activities li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  /* ---------- INITIATIVE TABLE ---------- */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--surface2); }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 13px 16px; font-size: 13px; }
+  .initiative-name { font-weight: 600; color: #fff; margin-bottom: 2px; }
+  .initiative-desc { font-size: 11.5px; color: var(--muted); }
+  .impact-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-high   { background: var(--green); }
+  .dot-medium { background: var(--warn); }
+  .dot-low    { background: var(--muted); }
+
+  /* ---------- ROADMAP ---------- */
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: 140px 1fr 1fr 1fr;
+    gap: 0;
+  }
+  .roadmap-header {
+    display: contents;
+  }
+  .roadmap-header > div {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .roadmap-header > div:not(:last-child) { border-right: 1px solid var(--border); }
+  .roadmap-row { display: contents; }
+  .roadmap-row > div {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .roadmap-row > div:not(:last-child) { border-right: 1px solid var(--border); }
+  .roadmap-label {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 12px;
+  }
+  .roadmap-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 4px 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .roadmap-item .dot { flex-shrink: 0; margin-top: 5px; }
+  .roadmap-item strong { color: var(--text); }
+
+  /* ---------- ARPU TABLE ---------- */
+  .arpu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .pricing-tier {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pricing-tier:last-child { border-bottom: none; }
+  .tier-name { font-weight: 600; font-size: 13px; }
+  .tier-price { font-weight: 700; font-size: 14px; color: var(--accent2); }
+  .tier-customers { font-size: 11px; color: var(--muted); }
+
+  /* ---------- SPACING ---------- */
+  .mb-6 { margin-bottom: 6px; }
+  .mb-12 { margin-bottom: 12px; }
+  .mb-20 { margin-bottom: 20px; }
+  .mb-32 { margin-bottom: 32px; }
+  .mt-20 { margin-top: 20px; }
+
+  /* ---------- PILLS ---------- */
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-seo     { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .pill-plg     { background: rgba(34,197,94,0.15); color: #4ade80; }
+  .pill-partner { background: rgba(236,72,153,0.15); color: #f472b6; }
+  .pill-agency  { background: rgba(168,85,247,0.15); color: #c084fc; }
+  .pill-social  { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .pill-email   { background: rgba(0,212,170,0.15); color: #2dd4bf; }
+  .pill-multi   { background: rgba(108,99,255,0.15); color: #a09aff; }
+
+  .divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+  /* ---------- TOOLTIP NOTE ---------- */
+  .note {
+    background: rgba(108,99,255,0.08);
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .note strong { color: #a09aff; }
+
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .channel-grid { grid-template-columns: 1fr; }
+    .container { padding: 20px; }
+    .header { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="header-left">
+    <h1>$5K MRR Growth Dashboard</h1>
+    <p>WebYes + WebYes Accessibility &nbsp;·&nbsp; Target: Q3 2026 (September) &nbsp;·&nbsp; Updated June 2026</p>
+    <div class="header-badges">
+      <span class="badge badge-purple">ICP: Agencies</span>
+      <span class="badge badge-green">Focus: Product-Led SEO</span>
+      <span class="badge badge-amber">AccessiYes Integration</span>
+      <span class="badge badge-blue">Programmatic Landing Pages</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ===== TRAFFIC REALITY CHECK ===== -->
+  <div class="section-title">Traffic Baseline — webyes.com (June 2026, GA4 + GSC)</div>
+  <div class="grid-4 mb-20">
+    <div class="card-sm">
+      <div class="metric-label">Monthly Sessions</div>
+      <div class="metric-value" style="font-size:26px; color:#fff">3,604</div>
+      <div class="metric-sub">GA4 · June 2026</div>
+    </div>
+    <div class="card-sm">
+      <div class="metric-label">Monthly Users</div>
+      <div class="metric-value" style="font-size:26px; color:#fff">1,802</div>
+      <div class="metric-sub">GA4 · June 2026</div>
+    </div>
+    <div class="card-sm">
+      <div class="metric-label">Organic Clicks (GSC)</div>
+      <div class="metric-value" style="font-size:26px; color:#fff">1,284</div>
+      <div class="metric-sub">~36% of sessions from search</div>
+    </div>
+    <div class="card-sm">
+      <div class="metric-label">Avg Position / CTR</div>
+      <div class="metric-value" style="font-size:26px; color:var(--danger)">18–20</div>
+      <div class="metric-sub">CTR: 0.54% · ~240K impressions/mo</div>
+    </div>
+  </div>
+
+  <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:10px; padding:14px 18px; margin-bottom:32px; display:flex; gap:16px; align-items:flex-start;">
+    <div style="font-size:22px; flex-shrink:0;">⚠️</div>
+    <div>
+      <div style="font-size:13px; font-weight:700; color:#fca5a5; margin-bottom:4px;">Traffic gap: 10× in 3 months</div>
+      <div style="font-size:12.5px; color:var(--muted); line-height:1.7">
+        The target mix funnel requires <strong style="color:var(--text)">~40,000 sessions/month</strong> to hit $5K MRR via organic alone. Current traffic is <strong style="color:var(--text)">3,604/month</strong>. Organic SEO alone cannot close this in 3 months — rankings take time to move.
+        This means the plan must lean heavily on <strong style="color:var(--text)">PLG conversion optimization</strong> (higher signup and free-to-paid rates from existing traffic), <strong style="color:var(--text)">CookieYes cross-sell</strong> (warm audience, no new traffic needed), and <strong style="color:var(--text)">direct agency outreach</strong>.
+        The 240K monthly impressions at 0.54% CTR also represent a major quick-win opportunity — moving average position from 18 to page 1 could 5–10× organic clicks without any new content.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HIGH-IMPACT SIGNUP DRIVERS ===== -->
+  <div class="section-title">High-Impact Signup Drivers — Ranked by Signup Impact</div>
+  <p style="font-size:12px; color:var(--muted); margin-bottom:16px;">Every activity in the plan ranked by expected signup contribution. Effort shown as context — impact is the primary filter.</p>
+
+  <div class="table-wrap mb-32">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28px">#</th>
+          <th style="width:260px">Activity</th>
+          <th>Expected Signup Impact</th>
+          <th>Effort</th>
+          <th>Channel</th>
+          <th>Timeline</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr style="background:rgba(34,197,94,0.04)">
+          <td style="font-size:16px; font-weight:800; color:var(--green);">1</td>
+          <td>
+            <div class="initiative-name">WebToffee newsletter sponsorship</div>
+            <div class="initiative-desc">~20,000 subscribers · warm Mozilor audience · discount code. Est. 25% open rate → 5,000 opens → 3% clicks → 150 visits → 20% signup = <strong style="color:var(--green)">~30 free signups per send</strong></div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--green);">~30 signups/send</span><br><span style="font-size:11px; color:var(--muted);">Recurring monthly</span></td>
+          <td><span class="badge badge-green">Low · 1–2 days</span></td>
+          <td><span class="pill pill-partner">Newsletter</span></td>
+          <td>July</td>
+        </tr>
+
+        <tr style="background:rgba(34,197,94,0.04)">
+          <td style="font-size:16px; font-weight:800; color:var(--green);">2</td>
+          <td>
+            <div class="initiative-name">Fix 3 high-impression article titles + meta</div>
+            <div class="initiative-desc">best-wordpress-accessibility-plugins (47K imp, 0.59% CTR), duplicate-ids-in-html (44K imp, 0.06% CTR), core-web-vitals-seo (41K imp, 0.09% CTR). Fixing title + meta alone could unlock <strong style="color:var(--green)">+800–1,400 clicks/mo</strong> → at 2.5% signup CVR = <strong style="color:var(--green)">~20–35 new free signups/mo</strong></div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--green);">~20–35 signups/mo</span><br><span style="font-size:11px; color:var(--muted);">Ongoing, compounds</span></td>
+          <td><span class="badge badge-green">Low · 2–4 hours</span></td>
+          <td><span class="pill pill-seo">SEO</span></td>
+          <td>July</td>
+        </tr>
+
+        <tr style="background:rgba(34,197,94,0.04)">
+          <td style="font-size:16px; font-weight:800; color:var(--green);">3</td>
+          <td>
+            <div class="initiative-name">CookieYes cross-sell email</div>
+            <div class="initiative-desc">~2,000 warm subscribers already using a Mozilor compliance product. Compliance-aware audience → strong fit for WA. Est. 35% open rate → 700 opens → 5% clicks → 35 visits → 30% signup = <strong style="color:var(--green)">~10 free signups</strong></div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--green);">~10 signups</span><br><span style="font-size:11px; color:var(--muted);">One-time (warm list)</span></td>
+          <td><span class="badge badge-green">Low · 1 day</span></td>
+          <td><span class="pill pill-partner">Cross-sell</span></td>
+          <td>July</td>
+        </tr>
+
+        <tr>
+          <td style="font-size:16px; font-weight:800; color:var(--blue);">4</td>
+          <td>
+            <div class="initiative-name">Free user email nurture → trial upgrade</div>
+            <div class="initiative-desc">Existing free users not yet converting. A 3-email sequence (value → feature gate → time-limited offer) targeting free accounts. Improves free-to-paid CVR from 3% toward 5% — every 1% improvement on current free base = additional paid customers without new signups needed.</div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--blue);">CVR lift on existing base</span><br><span style="font-size:11px; color:var(--muted);">No new signups needed</span></td>
+          <td><span class="badge badge-blue">Medium · 3–5 days</span></td>
+          <td><span class="pill pill-email">Email</span></td>
+          <td>July</td>
+        </tr>
+
+        <tr>
+          <td style="font-size:16px; font-weight:800; color:var(--blue);">5</td>
+          <td>
+            <div class="initiative-name">Cloudways partnership — newsletter + bundle</div>
+            <div class="initiative-desc">Warm contact. Start with a newsletter placement or "recommended tool" inclusion in their onboarding. Cloudways hosts thousands of agency and developer sites — exactly the WebYes ICP. One conversation could unlock a recurring signup channel.</div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--blue);">TBD · high ceiling</span><br><span style="font-size:11px; color:var(--muted);">Depends on deal structure</span></td>
+          <td><span class="badge badge-blue">Medium · 1 meeting + prep</span></td>
+          <td><span class="pill pill-partner">Partnership</span></td>
+          <td>July</td>
+        </tr>
+
+        <tr>
+          <td style="font-size:16px; font-weight:800; color:var(--blue);">6</td>
+          <td>
+            <div class="initiative-name">Chrome extension in-extension CTA improvement</div>
+            <div class="initiative-desc">1,514 installs, only 2% signup CVR. A stronger CTA post-scan ("See full report → create free account") could realistically reach 5–8%. At 5%: 75 free signups from existing base (vs 30 today). New installs compound this going forward.</div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--blue);">+45 signups (existing base)</span><br><span style="font-size:11px; color:var(--muted);">+ongoing from new installs</span></td>
+          <td><span class="badge badge-blue">Medium · 1–2 days design/dev</span></td>
+          <td><span class="pill pill-plg">PLG</span></td>
+          <td>July – Aug</td>
+        </tr>
+
+        <tr>
+          <td style="font-size:16px; font-weight:800; color:var(--blue);">7</td>
+          <td>
+            <div class="initiative-name">7-day trial (incoming change)</div>
+            <div class="initiative-desc">Extending from 3 → 7 days gives users more time to reach their activation moment before the upgrade prompt. Industry data suggests longer trials improve free-to-paid CVR by 15–30% when the product has a meaningful setup period. No marketing effort — product change already planned.</div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--blue);">CVR lift · no extra signups</span><br><span style="font-size:11px; color:var(--muted);">Affects all existing + new free users</span></td>
+          <td><span class="badge badge-green">Low · already in progress</span></td>
+          <td><span class="pill pill-plg">PLG</span></td>
+          <td>Incoming</td>
+        </tr>
+
+        <tr>
+          <td style="font-size:16px; font-weight:800; color:var(--warn);">8</td>
+          <td>
+            <div class="initiative-name">AccessiYes + WA integration landing pages</div>
+            <div class="initiative-desc">Update accessiyes.com + AccessiYes WP landing page with new positioning. The AccessiYes audience is already accessibility-aware — highest intent audience in the plan. Refreshed pages with clear CTA to WA trial could drive meaningful direct signups.</div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--warn);">~15–30 signups</span><br><span style="font-size:11px; color:var(--muted);">From existing AccessiYes traffic</span></td>
+          <td><span class="badge badge-amber">Medium · 3–5 days</span></td>
+          <td><span class="pill pill-partner">Integration</span></td>
+          <td>July</td>
+        </tr>
+
+        <tr>
+          <td style="font-size:16px; font-weight:800; color:var(--warn);">9</td>
+          <td>
+            <div class="initiative-name">Product Hunt launch — WebYes Accessibility</div>
+            <div class="initiative-desc">One-time spike of ~1,500 launch-day visitors → ~150 free signups at 10% signup CVR. Requires 3–4 weeks of prep: hunter outreach, assets, maker profile, launch day coordination. High ceiling if well-executed, low floor if cold.</div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--warn);">~150 signups (launch day)</span><br><span style="font-size:11px; color:var(--muted);">One-time · prep-dependent</span></td>
+          <td><span class="badge badge-amber">High · 3–4 weeks prep</span></td>
+          <td><span class="pill pill-social">Launch</span></td>
+          <td>Aug – Sep</td>
+        </tr>
+
+        <tr>
+          <td style="font-size:16px; font-weight:800; color:var(--muted);">10</td>
+          <td>
+            <div class="initiative-name">18 new landing pages (modules, features, compliance)</div>
+            <div class="initiative-desc">Largest content effort in the plan. Highest long-term compounding value but slowest to generate signups — new pages take 6–12 weeks to rank. By September, pages published in July may contribute ~100 sessions/page.</div>
+          </td>
+          <td><span style="font-size:13px; font-weight:700; color:var(--muted);">~1,750 sessions/mo by Sep</span><br><span style="font-size:11px; color:var(--muted);">Compounds past Q3</span></td>
+          <td><span class="badge badge-amber">High · 4–8 weeks</span></td>
+          <td><span class="pill pill-seo">SEO</span></td>
+          <td>July – Aug</td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== MRR OVERVIEW ===== -->
+  <div class="section-title">MRR Snapshot &amp; Goal</div>
+
+  <div class="grid-4 mb-32">
+    <div class="card">
+      <div class="metric-label">Current MRR (calculated)</div>
+      <div class="metric-value metric-warn">~$1,024</div>
+      <div class="metric-sub">27 paid customers · 9 WebYes + 18 WA</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Target MRR</div>
+      <div class="metric-value" style="color:#fff">$5,000</div>
+      <div class="metric-sub">Combined WebYes + WA · Sep 2026</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Gap to Close</div>
+      <div class="metric-value metric-accent">$4,000</div>
+      <div class="metric-sub">Over ~3 months</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Required Growth/Month</div>
+      <div class="metric-value metric-green">+$1,333</div>
+      <div class="metric-sub">Net new MRR per month needed</div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="card mb-32">
+    <div class="section-title" style="margin-bottom:10px">Progress to $5K MRR</div>
+    <div class="progress-wrap">
+      <div class="progress-labels">
+        <span>Current: ~$1,000 (20%)</span>
+        <span>Target: $5,000</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 20%"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--muted)">
+        <span>June 2026</span>
+        <span style="color:var(--warn)">July · +$1,333</span>
+        <span style="color:var(--warn)">Aug · +$1,333</span>
+        <span style="color:var(--accent2)">Sep · $5,000 ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FUNNEL MATH ===== -->
+  <div class="grid-2 mb-32">
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">Reverse-Engineered Funnel</div>
+
+      <!-- Mix scenario tabs -->
+      <div style="display:flex; gap:10px; margin-bottom:16px;">
+        <div id="tab-current" onclick="showScenario('current')" style="flex:1; padding:10px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); cursor:pointer; text-align:center;">
+          <div style="font-size:11px; font-weight:700; color:var(--warn); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:3px">Current Mix (Real)</div>
+          <div style="font-size:18px; font-weight:800; color:#fff">$38<span style="font-size:11px; font-weight:500; color:var(--muted)">/mo avg</span></div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px">67% WA · 33% WebYes · 15% annual</div>
+        </div>
+        <div style="display:flex; align-items:center; color:var(--muted); font-size:18px">→</div>
+        <div id="tab-target" onclick="showScenario('target')" style="flex:1; padding:10px 14px; border-radius:8px; border:1px solid rgba(34,197,94,0.4); background:rgba(34,197,94,0.06); cursor:pointer; text-align:center;">
+          <div style="font-size:11px; font-weight:700; color:var(--green); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:3px">Target Mix</div>
+          <div style="font-size:18px; font-weight:800; color:#fff">$46<span style="font-size:11px; font-weight:500; color:var(--muted)">/mo avg</span></div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px">40% WA · 60% WebYes · 15% annual</div>
+        </div>
+      </div>
+
+      <div class="note mb-12" style="font-size:11.5px">
+        <strong>How this works:</strong> Each customer buys one subscription. Weighted avg ARPU = (% WA customers × WA Pro $29) + (% WebYes customers × WebYes Pro $59), then adjusted for plan term mix. Annual plans recognize at ~83% of the monthly rate — so a 35% annual mix reduces effective ARPU by ~6% and requires more customers for the same MRR.
+      </div>
+
+      <!-- CURRENT scenario -->
+      <div id="scenario-current">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div style="padding:10px 12px; border-radius:8px; background:var(--surface2); border:1px solid var(--border);">
+            <div style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">All Monthly Plans</div>
+            <div style="font-size:22px; font-weight:800; color:var(--warn);">$38<span style="font-size:12px; font-weight:500; color:var(--muted)">/mo ARPU</span></div>
+          </div>
+          <div style="padding:10px 12px; border-radius:8px; background:var(--surface2); border:1px solid rgba(245,158,11,0.3);">
+            <div style="font-size:10px; font-weight:700; color:var(--warn); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">With 15% Annual Mix (Real)</div>
+            <div style="font-size:22px; font-weight:800; color:var(--warn);">$38<span style="font-size:12px; font-weight:500; color:var(--muted)">/mo ARPU</span></div>
+          </div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-icon" style="background:rgba(245,158,11,0.12);">🎯</div>
+          <div class="funnel-text">
+            <strong>New paying customers needed</strong>
+            <span>$3,976 gap ÷ $38 (real annual-adjusted ARPU)</span>
+          </div>
+          <div class="funnel-num" style="color:var(--warn)">105<small>customers</small></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-icon" style="background:rgba(245,158,11,0.12);">📅</div>
+          <div class="funnel-text">
+            <strong>New paid per month</strong>
+            <span>105 customers over 3 months</span>
+          </div>
+          <div class="funnel-num" style="color:var(--warn)">35<small>paid/month</small></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-icon" style="background:rgba(245,158,11,0.12);">🌱</div>
+          <div class="funnel-text">
+            <strong>Free signups needed/month</strong>
+            <span>At 3% free-to-paid conversion</span>
+          </div>
+          <div class="funnel-num" style="color:var(--warn)">1,167<small>signups/mo</small></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-icon" style="background:rgba(245,158,11,0.12);">👁</div>
+          <div class="funnel-text">
+            <strong>Monthly site visitors needed</strong>
+            <span>At 2.5% visitor-to-signup conversion</span>
+          </div>
+          <div class="funnel-num" style="color:var(--warn)">46,667<small>visitors/mo</small></div>
+        </div>
+        <div style="margin-top:10px; padding:10px 14px; border-radius:8px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); font-size:12px; color:var(--muted)">
+          ⚠️ At current WA-heavy mix (~47K visitors/mo needed), organic alone won't close this in 3 months. Newsletter sponsorship + CookieYes cross-sell bypass the traffic problem by reaching warm audiences directly.
+        </div>
+      </div>
+
+      <!-- TARGET scenario -->
+      <div id="scenario-target" style="display:none">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div style="padding:10px 12px; border-radius:8px; background:var(--surface2); border:1px solid var(--border);">
+            <div style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">All Monthly Plans</div>
+            <div style="font-size:22px; font-weight:800; color:var(--green);">$47<span style="font-size:12px; font-weight:500; color:var(--muted)">/mo ARPU</span></div>
+          </div>
+          <div style="padding:10px 12px; border-radius:8px; background:var(--surface2); border:1px solid rgba(34,197,94,0.3);">
+            <div style="font-size:10px; font-weight:700; color:var(--green); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">With 15% Annual Mix (Real)</div>
+            <div style="font-size:22px; font-weight:800; color:var(--green);">$46<span style="font-size:12px; font-weight:500; color:var(--muted)">/mo ARPU</span></div>
+          </div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-icon" style="background:rgba(34,197,94,0.12);">🎯</div>
+          <div class="funnel-text">
+            <strong>New paying customers needed</strong>
+            <span>$3,976 gap ÷ $46 (real annual-adjusted ARPU)</span>
+          </div>
+          <div class="funnel-num" style="color:var(--green)">87<small>customers</small></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-icon" style="background:rgba(34,197,94,0.12);">📅</div>
+          <div class="funnel-text">
+            <strong>New paid per month</strong>
+            <span>87 customers over 3 months</span>
+          </div>
+          <div class="funnel-num" style="color:var(--green)">29<small>paid/month</small></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-icon" style="background:rgba(34,197,94,0.12);">🌱</div>
+          <div class="funnel-text">
+            <strong>Free signups needed/month</strong>
+            <span>At 3% free-to-paid conversion</span>
+          </div>
+          <div class="funnel-num" style="color:var(--green)">967<small>signups/mo</small></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-icon" style="background:rgba(34,197,94,0.12);">👁</div>
+          <div class="funnel-text">
+            <strong>Monthly site visitors needed</strong>
+            <span>At 2.5% visitor-to-signup conversion</span>
+          </div>
+          <div class="funnel-num" style="color:var(--green)">38,667<small>visitors/mo</small></div>
+        </div>
+        <div style="margin-top:10px; padding:10px 14px; border-radius:8px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); font-size:12px; color:var(--muted)">
+          ✅ Best realistic scenario. With 15% annual mix (real data), the annual plan drag is minimal — only ~$1 ARPU reduction vs monthly-only. The ~39K visitors/month target is the key challenge; newsletter sponsorship + CookieYes cross-sell can contribute without needing new organic traffic.
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+    function showScenario(s) {
+      document.getElementById('scenario-current').style.display = s === 'current' ? 'block' : 'none';
+      document.getElementById('scenario-target').style.display  = s === 'target'  ? 'block' : 'none';
+      document.getElementById('tab-current').style.borderColor = s === 'current' ? 'rgba(245,158,11,0.5)' : 'var(--border)';
+      document.getElementById('tab-current').style.background  = s === 'current' ? 'rgba(245,158,11,0.06)' : 'var(--surface2)';
+      document.getElementById('tab-target').style.borderColor  = s === 'target'  ? 'rgba(34,197,94,0.4)' : 'var(--border)';
+      document.getElementById('tab-target').style.background   = s === 'target'  ? 'rgba(34,197,94,0.06)' : 'var(--surface2)';
+    }
+    </script>
+
+    <!-- Pricing breakdown -->
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">Pricing Tiers &amp; Customers Needed</div>
+      <!-- Column headers -->
+      <div style="display:grid; grid-template-columns:1fr 100px 100px; gap:0; margin-bottom:6px;">
+        <div style="font-size:10px; font-weight:700; color:var(--muted); letter-spacing:0.5px; text-transform:uppercase;">Plan</div>
+        <div style="font-size:10px; font-weight:700; color:var(--muted); letter-spacing:0.5px; text-transform:uppercase; text-align:right;">Monthly MRR</div>
+        <div style="font-size:10px; font-weight:700; color:var(--warn); letter-spacing:0.5px; text-transform:uppercase; text-align:right;">Annual MRR</div>
+      </div>
+
+      <div style="font-size:11px; font-weight:700; color:var(--accent); margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid var(--border)">WebYes</div>
+      <div class="pricing-tier">
+        <div><div class="tier-name">Pro</div><div class="tier-customers">Need 68 (mo) · 81 (annual) for $4K</div></div>
+        <div style="text-align:right">
+          <div class="tier-price">$59.00</div>
+          <div style="font-size:11px; color:var(--warn); font-weight:600;">$49.17</div>
+        </div>
+      </div>
+      <div class="pricing-tier">
+        <div><div class="tier-name">Enterprise</div><div class="tier-customers">Need 41 (mo) · 49 (annual) for $4K</div></div>
+        <div style="text-align:right">
+          <div class="tier-price">$99.00</div>
+          <div style="font-size:11px; color:var(--warn); font-weight:600;">$82.50</div>
+        </div>
+      </div>
+
+      <div style="font-size:11px; font-weight:700; color:var(--accent2); margin:14px 0 6px; padding-bottom:6px; border-bottom:1px solid var(--border)">WebYes Accessibility</div>
+      <div class="pricing-tier">
+        <div><div class="tier-name">Pro</div><div class="tier-customers">Need 138 (mo) · 166 (annual) for $4K</div></div>
+        <div style="text-align:right">
+          <div class="tier-price">$29.00</div>
+          <div style="font-size:11px; color:var(--warn); font-weight:600;">$24.17</div>
+        </div>
+      </div>
+      <div class="pricing-tier">
+        <div><div class="tier-name">Enterprise</div><div class="tier-customers">Need 82 (mo) · 98 (annual) for $4K</div></div>
+        <div style="text-align:right">
+          <div class="tier-price">$49.00</div>
+          <div style="font-size:11px; color:var(--warn); font-weight:600;">$40.83</div>
+        </div>
+      </div>
+
+      <div class="note mt-20">
+        <strong>Annual plan effect:</strong> Annual plans recognize MRR at 1/12 of the annual price — a built-in ~17% reduction vs monthly. At 35% annual mix, effective ARPU drops by ~6% and you need ~5–6 more customers to hit the same MRR target. Annual is better for cash flow and retention — just requires more customers for the same MRR number.
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ===== CHANNEL MAP ===== -->
+  <div class="section-title">Revenue Channel Map — Activities → MRR</div>
+  <p style="font-size:12px; color:var(--muted); margin-bottom:18px">Each channel shows estimated contribution to the $4K MRR gap. Activities listed are what feeds that channel.</p>
+
+  <div class="channel-grid mb-32">
+
+    <!-- Organic SEO -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(59,130,246,0.15)">🔍</div>
+          Organic SEO
+        </div>
+        <span class="badge badge-blue">Long-term</span>
+      </div>
+      <div class="channel-pct" style="color:#60a5fa">30%</div>
+      <div class="channel-mrr">~$1,200 of the $4K gap</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:30%;background:#3b82f6"></div></div>
+      <ul class="channel-activities">
+        <li>Feature landing pages for all 5 WebYes modules</li>
+        <li>Programmatic SEO: per-module + use-case pages</li>
+        <li>AccessiYes competitor comparison pages</li>
+        <li>AEO-optimized FAQ &amp; definitional content</li>
+        <li>Agency-targeted SEO content (WCAG for agencies, etc.)</li>
+        <li>CookieYes WA integration landing page</li>
+      </ul>
+    </div>
+
+    <!-- Product-Led Growth -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(34,197,94,0.15)">🚀</div>
+          Product-Led Growth
+        </div>
+        <span class="badge badge-green">High leverage</span>
+      </div>
+      <div class="channel-pct" style="color:#4ade80">25%</div>
+      <div class="channel-mrr">~$1,000 of the $4K gap</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:25%;background:#22c55e"></div></div>
+      <ul class="channel-activities">
+        <li>Browser extension as free lead magnet → signups</li>
+        <li>WordPress plugins (accessibility + alt text tools)</li>
+        <li>Optimize free → 7-day trial → paid conversion flow</li>
+        <li>In-app upgrade prompts at feature gates</li>
+        <li>Product-led SEO: tool pages that rank + convert</li>
+        <li>Free tool landing pages for organic traffic</li>
+      </ul>
+    </div>
+
+    <!-- AccessiYes Integration -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(236,72,153,0.15)">🔗</div>
+          Integration / Cross-sell
+        </div>
+        <span class="badge badge-pink">Q3 priority</span>
+      </div>
+      <div class="channel-pct" style="color:#f472b6">20%</div>
+      <div class="channel-mrr">~$800 of the $4K gap</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:20%;background:#ec4899"></div></div>
+      <ul class="channel-activities">
+        <li>Update AccessiYes WP landing page (WA integration)</li>
+        <li>accessiyes.com website refresh + positioning</li>
+        <li>Cross-sell to CookieYes existing user base</li>
+        <li>Unified messaging: AccessiYes + WebYes Accessibility</li>
+        <li>Integration announcement blog + email campaign</li>
+      </ul>
+    </div>
+
+    <!-- Agency Direct -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(168,85,247,0.15)">🏢</div>
+          Agency Channel
+        </div>
+        <span class="badge badge-purple">ICP focus</span>
+      </div>
+      <div class="channel-pct" style="color:#c084fc">15%</div>
+      <div class="channel-mrr">~$600 of the $4K gap</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:15%;background:#a855f7"></div></div>
+      <ul class="channel-activities">
+        <li>Agency-specific landing page / messaging on WebYes</li>
+        <li>LinkedIn content targeting agency principals</li>
+        <li>Agency case studies + testimonials</li>
+        <li>Expert interviews with agency owners</li>
+        <li>G2/Capterra reviews from agency customers</li>
+        <li>"WebYes for Agencies" positioning &amp; outreach</li>
+      </ul>
+    </div>
+
+    <!-- Social Proof / Reviews -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(245,158,11,0.15)">⭐</div>
+          Reviews &amp; Social Proof
+        </div>
+        <span class="badge badge-amber">CRO multiplier</span>
+      </div>
+      <div class="channel-pct" style="color:#fbbf24">5%</div>
+      <div class="channel-mrr">~$200 MRR (via CVR lift)</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:5%;background:#f59e0b"></div></div>
+      <ul class="channel-activities">
+        <li>G2 and Capterra review campaigns</li>
+        <li>Product Hunt launch / re-launch</li>
+        <li>Expert interviews (thought leadership video)</li>
+        <li>Customer spotlight case studies</li>
+        <li>Review widgets on landing pages</li>
+        <li>In-app review prompts post-activation</li>
+      </ul>
+    </div>
+
+    <!-- Chrome Extension -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(59,130,246,0.15)">🧩</div>
+          Chrome Extension
+        </div>
+        <span class="badge badge-blue">PLG lever</span>
+      </div>
+      <div class="channel-pct" style="color:#60a5fa">~$29</div>
+      <div class="channel-mrr">Current MRR from extension funnel · low but scalable</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:1%;background:#3b82f6"></div></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin:10px 0 12px;">
+        <div style="padding:8px 10px; border-radius:7px; background:var(--bg); border:1px solid var(--border); text-align:center;">
+          <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:3px">Installs</div>
+          <div style="font-size:17px; font-weight:800; color:#fff;">1,514</div>
+        </div>
+        <div style="padding:8px 10px; border-radius:7px; background:var(--bg); border:1px solid var(--border); text-align:center;">
+          <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:3px">→ Free signups</div>
+          <div style="font-size:17px; font-weight:800; color:var(--warn);">~30</div>
+          <div style="font-size:10px; color:var(--muted);">2% signup CVR</div>
+        </div>
+        <div style="padding:8px 10px; border-radius:7px; background:var(--bg); border:1px solid rgba(34,197,94,0.3); text-align:center;">
+          <div style="font-size:10px; color:var(--green); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:3px">→ Paid</div>
+          <div style="font-size:17px; font-weight:800; color:var(--green);">~1</div>
+          <div style="font-size:10px; color:var(--muted);">3% free→paid</div>
+        </div>
+      </div>
+
+      <ul class="channel-activities">
+        <li>Lever 1: Increase signup CVR (2% → 10%) via better in-extension CTA</li>
+        <li>Lever 2: More installs via Chrome Web Store SEO + listing optimisation</li>
+        <li>Lever 3: Post-scan email capture → nurture to free signup</li>
+        <li>At 10% signup CVR: ~151 free signups → ~5 paid customers (~$145 MRR)</li>
+        <li>Converts to WA only — longer term: introduce WebYes Suite upsell</li>
+      </ul>
+    </div>
+
+    <!-- External Partnerships -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(236,72,153,0.15)">🤝</div>
+          External Partnerships
+        </div>
+        <span class="badge badge-pink">Warm + cold</span>
+      </div>
+      <div class="channel-pct" style="color:#f472b6">High</div>
+      <div class="channel-mrr">MRR potential TBD · depends on deal structure + audience size</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:0%;background:#ec4899"></div></div>
+
+      <div style="display:flex; flex-direction:column; gap:6px; margin:10px 0 12px;">
+
+        <div style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px;">🌐 Hosting Platforms</div>
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--bg); border-radius:6px; border-left:3px solid var(--green);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-weight:600; color:var(--text);">Cloudways <span style="font-size:10px; color:var(--green); font-weight:700; margin-left:4px;">WARM</span></div>
+            <span style="font-size:10px; color:var(--muted);">Newsletter · Bundle</span>
+          </div>
+          <div style="color:var(--muted); margin-top:2px;">Managed cloud hosting · dev + agency ICP · existing contact</div>
+        </div>
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--bg); border-radius:6px; border-left:3px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-weight:600; color:var(--text);">Kinsta / WP Engine / SiteGround</div>
+            <span style="font-size:10px; color:var(--muted);">Newsletter · Co-mktg</span>
+          </div>
+          <div style="color:var(--muted); margin-top:2px;">WordPress hosting giants · large agency + dev audiences · cold outreach</div>
+        </div>
+
+        <div style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin:6px 0 2px;">🔌 WordPress Ecosystem</div>
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--bg); border-radius:6px; border-left:3px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-weight:600; color:var(--text);">WPBeginner / WPMU Dev</div>
+            <span style="font-size:10px; color:var(--muted);">Newsletter · Blog</span>
+          </div>
+          <div style="color:var(--muted); margin-top:2px;">WPBeginner ~300K email subs · massive WordPress SMB audience</div>
+        </div>
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--bg); border-radius:6px; border-left:3px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-weight:600; color:var(--text);">Rank Math / Astra / Elementor</div>
+            <span style="font-size:10px; color:var(--muted);">Co-marketing · Bundle</span>
+          </div>
+          <div style="color:var(--muted); margin-top:2px;">WordPress tool builders · shared audience with WP plugin lead magnets</div>
+        </div>
+
+        <div style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin:6px 0 2px;">🏢 Agency Management Tools</div>
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--bg); border-radius:6px; border-left:3px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-weight:600; color:var(--text);">ManageWP / MainWP / WP Umbrella</div>
+            <span style="font-size:10px; color:var(--muted);">Bundle · Integration</span>
+          </div>
+          <div style="color:var(--muted); margin-top:2px;">Agencies managing 10s–100s of client sites · direct WebYes Enterprise ICP</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Product Hunt -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(245,158,11,0.15)">🚀</div>
+          Product Hunt Launch
+        </div>
+        <span class="badge badge-amber">One-time spike</span>
+      </div>
+      <div class="channel-pct" style="color:#fbbf24">~$435</div>
+      <div class="channel-mrr">Estimated MRR from launch · WA only</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:0%;background:#f59e0b"></div></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin:10px 0 12px;">
+        <div style="padding:8px 10px; border-radius:7px; background:var(--bg); border:1px solid var(--border); text-align:center;">
+          <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:3px">Launch visitors</div>
+          <div style="font-size:17px; font-weight:800; color:#fff;">~1,500</div>
+          <div style="font-size:10px; color:var(--muted);">launch day est.</div>
+        </div>
+        <div style="padding:8px 10px; border-radius:7px; background:var(--bg); border:1px solid var(--border); text-align:center;">
+          <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:3px">→ Free signups</div>
+          <div style="font-size:17px; font-weight:800; color:var(--warn);">~150</div>
+          <div style="font-size:10px; color:var(--muted);">10% signup CVR</div>
+        </div>
+        <div style="padding:8px 10px; border-radius:7px; background:var(--bg); border:1px solid rgba(34,197,94,0.3); text-align:center;">
+          <div style="font-size:10px; color:var(--green); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:3px">→ Paid</div>
+          <div style="font-size:17px; font-weight:800; color:var(--green);">~15</div>
+          <div style="font-size:10px; color:var(--muted);">10% trial→paid</div>
+        </div>
+      </div>
+
+      <ul class="channel-activities">
+        <li>WebYes Accessibility launch (separate from WebYes Suite)</li>
+        <li>Prepare: hunter outreach, maker profile, assets, demo GIF</li>
+        <li>Launch on a Tuesday or Wednesday for best visibility</li>
+        <li>~15 paid customers at $29/mo = ~$435 MRR contribution</li>
+        <li>Secondary: reviews, backlinks, social proof post-launch</li>
+        <li>AppSumo excluded — LTD revenue is one-time, not MRR</li>
+      </ul>
+    </div>
+
+    <!-- Newsletter Sponsorship -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(168,85,247,0.15)">📨</div>
+          Newsletter Sponsorship
+        </div>
+        <span class="badge badge-purple">Warm audience</span>
+      </div>
+      <div class="channel-pct" style="color:#c084fc">10%</div>
+      <div class="channel-mrr">~$400 of the $4K gap</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:10%;background:#a855f7"></div></div>
+      <ul class="channel-activities">
+        <li>CookieYes newsletter: ~2,000 subscribers · discount code</li>
+        <li>WebToffee newsletter: ~20,000 subscribers · discount code</li>
+        <li>No new traffic needed — direct to trial signup</li>
+        <li>Mozilor ecosystem audience: already compliance-aware</li>
+        <li>Track conversions via unique discount codes per send</li>
+      </ul>
+    </div>
+
+    <!-- Email & Nurture -->
+    <div class="channel-card">
+      <div class="channel-header">
+        <div class="channel-name">
+          <div class="channel-icon" style="background:rgba(0,212,170,0.15)">📧</div>
+          Email &amp; Nurture
+        </div>
+        <span class="badge badge-teal">Activation</span>
+      </div>
+      <div class="channel-pct" style="color:#2dd4bf">5%</div>
+      <div class="channel-mrr">~$200 MRR (via upgrade lift)</div>
+      <div class="channel-bar"><div class="channel-bar-fill" style="width:5%;background:#00d4aa"></div></div>
+      <ul class="channel-activities">
+        <li>Free user → paid upgrade nurture sequence</li>
+        <li>Trial expiry → conversion sequence</li>
+        <li>Agency-specific onboarding email flow</li>
+        <li>AccessiYes integration announcement email</li>
+        <li>Monthly newsletter (blog, updates, tips)</li>
+        <li>Re-engagement campaign (churned free users)</li>
+      </ul>
+    </div>
+
+  </div>
+
+
+  <!-- ===== INITIATIVE TABLE ===== -->
+  <div class="section-title">Initiative Matrix — Every Activity Mapped</div>
+
+  <div class="table-wrap mb-32">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:260px">Initiative</th>
+          <th>Channel(s)</th>
+          <th>MRR Impact</th>
+          <th>Timeline</th>
+          <th>ICP Fit</th>
+          <th>Priority</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr>
+          <td>
+            <div class="initiative-name">WebYes Module Landing Pages</div>
+            <div class="initiative-desc">
+              Dedicated pages for each module and feature — targeting module-specific keywords. Based on the live features page structure:<br><br>
+              <strong style="color:var(--text)">Module pages:</strong> Accessibility Checker · Performance Monitor · SEO Audit Tool · Website Quality Checker · Uptime Monitoring<br>
+              <strong style="color:var(--text)">Feature pages:</strong> Page Inspector · Real User Monitoring · WCAG AAA Checker · Core Web Vitals · Jira Integration · Manual Accessibility Checklist · XLSX Issue Export<br>
+              <strong style="color:var(--text)">Scan type pages:</strong> Full Site Scan · Custom Scan · Website Health Check<br>
+              <strong style="color:var(--text)">Compliance pages:</strong> WCAG 2.2 · ADA · EAA · Section 508<br><br>
+              <span style="color:var(--danger)">Quick fixes needed on live features page: typo in meta description ("Wverything") · wrong FAQ answer for "What SEO issues does WebYes identify?" (currently shows WebYes Accessibility copy instead).</span>
+            </div>
+          </td>
+          <td><span class="pill pill-seo">Organic SEO</span> <span class="pill pill-plg">PLG</span></td>
+          <td><span class="impact-dot"><span class="dot dot-high"></span> High</span></td>
+          <td>July – Aug</td>
+          <td>Agencies, Devs, SMB</td>
+          <td><span class="badge badge-purple">P1</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">AccessiYes × WebYes Accessibility Integration</div>
+            <div class="initiative-desc">Update AccessiYes WP landing page and accessiyes.com website. Unified messaging around the AccessiYes + WebYes Accessibility integration.</div>
+          </td>
+          <td><span class="pill pill-partner">Integration</span> <span class="pill pill-seo">SEO</span></td>
+          <td><span class="impact-dot"><span class="dot dot-high"></span> High</span></td>
+          <td>July</td>
+          <td>All segments</td>
+          <td><span class="badge badge-purple">P1</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Competitor Comparison Pages</div>
+            <div class="initiative-desc">
+              High purchase-intent, bottom-of-funnel traffic. WebYes already has pages for Silktide, SiteImprove, and Accessibe alternatives.<br><br>
+              <strong style="color:var(--text)">Existing (audit + improve):</strong> vs Silktide · vs SiteImprove · vs Accessibe<br>
+              <strong style="color:var(--text)">To build for AccessiYes:</strong> vs UserWay · vs AudioEye · vs EqualWeb · vs Deque WorldSpace<br>
+              <strong style="color:var(--text)">WebYes Suite gaps:</strong> vs Screaming Frog · vs GTmetrix · vs Pingdom · vs Semrush (on-page only)
+            </div>
+          </td>
+          <td><span class="pill pill-seo">Organic SEO</span></td>
+          <td><span class="impact-dot"><span class="dot dot-high"></span> High</span></td>
+          <td>July – Aug</td>
+          <td>Agencies, Devs</td>
+          <td><span class="badge badge-purple">P1</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Agency Positioning &amp; Landing Page</div>
+            <div class="initiative-desc">Dedicated "WebYes for Agencies" page. Highlights multi-site management, client reporting, white-label, Enterprise pricing. Direct ARPU lever.</div>
+          </td>
+          <td><span class="pill pill-agency">Agency</span> <span class="pill pill-seo">SEO</span></td>
+          <td><span class="impact-dot"><span class="dot dot-high"></span> High</span></td>
+          <td>July</td>
+          <td>Agencies</td>
+          <td><span class="badge badge-purple">P1</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Free Tool Pages (Product-Led SEO)</div>
+            <div class="initiative-desc">Landing pages for browser extension, WP plugins, and any free tools. Optimized for top-of-funnel organic + direct product signups.</div>
+          </td>
+          <td><span class="pill pill-plg">PLG</span> <span class="pill pill-seo">SEO</span></td>
+          <td><span class="impact-dot"><span class="dot dot-medium"></span> Medium</span></td>
+          <td>Aug</td>
+          <td>WP owners, Devs</td>
+          <td><span class="badge badge-blue">P2</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Chrome Extension CVR Improvement</div>
+            <div class="initiative-desc">1,514 installs → 2% signup CVR → ~30 free accounts → 3% free-to-paid CVR → ~1 paid customer (~$29 MRR). The extension's direct MRR contribution is currently minimal. Primary levers: increase signup CVR (2% → 10%) via a stronger in-extension CTA, post-scan email capture into a nurture sequence, and Chrome Web Store listing optimisation to grow the install base.</div>
+          </td>
+          <td><span class="pill pill-plg">PLG</span> <span class="pill pill-seo">SEO</span></td>
+          <td><span class="impact-dot"><span class="dot dot-high"></span> High</span></td>
+          <td>July – Aug</td>
+          <td>WA — all segments</td>
+          <td><span class="badge badge-purple">P1</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Free → Paid Conversion Optimization</div>
+            <div class="initiative-desc">Optimize the upgrade path: feature gates, 7-day trial UX, in-app prompts, email sequences. Improve free-to-paid CVR from ~3% toward 5%.</div>
+          </td>
+          <td><span class="pill pill-plg">PLG</span> <span class="pill pill-email">Email</span></td>
+          <td><span class="impact-dot"><span class="dot dot-high"></span> High</span></td>
+          <td>July – Sep</td>
+          <td>All free users</td>
+          <td><span class="badge badge-purple">P1</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">External Partnership Outreach</div>
+            <div class="initiative-desc">
+              Three deal structures depending on partner:<br><br>
+              <strong style="color:var(--text)">Newsletter/blog sponsorship</strong> — Cloudways (warm, start here), Kinsta, WP Engine, WPBeginner. Placement in their newsletters or sponsored blog posts driving trial signups.<br>
+              <strong style="color:var(--text)">Co-marketing / joint content</strong> — Cloudways, Rank Math, Astra, Elementor. Joint guides (e.g. "Complete WordPress site health checklist"), webinars, or co-authored accessibility content.<br>
+              <strong style="color:var(--text)">Tool bundle / integration</strong> — ManageWP, MainWP, WP Umbrella. WebYes recommended inside agency management dashboards; Cloudways recommended tool for hosted sites.
+            </div>
+          </td>
+          <td><span class="pill pill-partner">Partnership</span> <span class="pill pill-seo">SEO</span></td>
+          <td><span class="impact-dot"><span class="dot dot-high"></span> High</span></td>
+          <td>July – Sep</td>
+          <td>Agencies, Devs, WP owners</td>
+          <td><span class="badge badge-purple">P1</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Product Hunt Launch — WebYes Accessibility</div>
+            <div class="initiative-desc">One-time launch event for WebYes Accessibility. Estimated ~1,500 launch-day visitors → ~150 free signups → ~15 paid customers (~$435 MRR). Requires prep: hunter outreach, maker profile, launch assets, demo GIF, and a clear launch-day promotion plan. AppSumo excluded — LTD deals are one-time cash, not MRR.</div>
+          </td>
+          <td><span class="pill pill-social">Social Proof</span> <span class="pill pill-plg">PLG</span></td>
+          <td><span class="impact-dot"><span class="dot dot-medium"></span> Medium</span></td>
+          <td>Aug – Sep</td>
+          <td>Devs, Agencies, SMB</td>
+          <td><span class="badge badge-blue">P2</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Review Campaign (G2, Capterra)</div>
+            <div class="initiative-desc">Proactively ask existing customers for reviews. Improves organic discoverability on review sites and on-page social proof → lifts CVR across all channels.</div>
+          </td>
+          <td><span class="pill pill-social">Social Proof</span> <span class="pill pill-agency">Agency</span></td>
+          <td><span class="impact-dot"><span class="dot dot-medium"></span> Medium</span></td>
+          <td>July – Sep</td>
+          <td>Existing customers</td>
+          <td><span class="badge badge-blue">P2</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Expert Interviews &amp; Agency Case Studies</div>
+            <div class="initiative-desc">Video interviews with agency owners and accessibility experts. Dual use: YouTube SEO + LinkedIn clips. Builds brand authority for agency ICP.</div>
+          </td>
+          <td><span class="pill pill-social">Social Proof</span> <span class="pill pill-agency">Agency</span></td>
+          <td><span class="impact-dot"><span class="dot dot-medium"></span> Medium</span></td>
+          <td>Aug – Sep</td>
+          <td>Agencies</td>
+          <td><span class="badge badge-blue">P2</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Newsletter Sponsorship — CookieYes &amp; WebToffee</div>
+            <div class="initiative-desc">Discount codes for WebYes/WA placed in CookieYes (~2,000 subs) and WebToffee (~20,000 subs) newsletters. Warm Mozilor ecosystem audience — compliance and WordPress-aware. No new traffic needed; tracks directly via unique codes per send.</div>
+          </td>
+          <td><span class="pill pill-partner">Integration</span> <span class="pill pill-email">Email</span></td>
+          <td><span class="impact-dot"><span class="dot dot-high"></span> High</span></td>
+          <td>July – Sep</td>
+          <td>WP owners, Agencies</td>
+          <td><span class="badge badge-purple">P1</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">CookieYes Cross-Sell Campaign</div>
+            <div class="initiative-desc">Email campaign + landing page targeting CookieYes existing users. Offer WebYes Accessibility as a natural compliance bundle. Enormous warm audience.</div>
+          </td>
+          <td><span class="pill pill-partner">Integration</span> <span class="pill pill-email">Email</span></td>
+          <td><span class="impact-dot"><span class="dot dot-high"></span> High</span></td>
+          <td>July – Aug</td>
+          <td>CookieYes users</td>
+          <td><span class="badge badge-purple">P1</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">AEO Content (AI Overview Optimization)</div>
+            <div class="initiative-desc">Optimize key pages for AI-generated answers: WCAG explainers, accessibility checklist pages, structured FAQ content. Targets ChatGPT, Perplexity, Google AIO.</div>
+          </td>
+          <td><span class="pill pill-seo">SEO / AEO</span></td>
+          <td><span class="impact-dot"><span class="dot dot-medium"></span> Medium</span></td>
+          <td>Aug – Sep</td>
+          <td>All segments</td>
+          <td><span class="badge badge-blue">P2</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">LinkedIn Agency Content Series</div>
+            <div class="initiative-desc">Weekly LinkedIn posts targeting agency owners: accessibility liability, client reporting workflows, WCAG tips. Drives inbound interest from agency ICP.</div>
+          </td>
+          <td><span class="pill pill-agency">Agency</span> <span class="pill pill-social">Social</span></td>
+          <td><span class="impact-dot"><span class="dot dot-medium"></span> Medium</span></td>
+          <td>July – Sep</td>
+          <td>Agencies</td>
+          <td><span class="badge badge-blue">P2</span></td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="initiative-name">Email Upgrade &amp; Nurture Sequences</div>
+            <div class="initiative-desc">Build onboarding → upgrade sequences for free users of both products. Trial → paid conversion sequence. Agency-specific drip.</div>
+          </td>
+          <td><span class="pill pill-email">Email</span> <span class="pill pill-plg">PLG</span></td>
+          <td><span class="impact-dot"><span class="dot dot-medium"></span> Medium</span></td>
+          <td>July – Aug</td>
+          <td>Free users, Trial</td>
+          <td><span class="badge badge-blue">P2</span></td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- ===== CONTENT VOLUME MODEL ===== -->
+  <div class="section-title">Content Volume Model — What Organic Can Realistically Deliver</div>
+
+  <div style="background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.2); border-radius:10px; padding:14px 18px; margin-bottom:20px; display:flex; gap:16px; align-items:flex-start;">
+    <div style="font-size:20px; flex-shrink:0;">📊</div>
+    <div style="font-size:12.5px; color:var(--muted); line-height:1.7">
+      New content takes 6–12 weeks to rank. Only articles published in July contribute meaningfully by September. The realistic organic ceiling by Q3 is <strong style="color:var(--text)">~8,000 sessions/month</strong> — not the ~39,000 the funnel requires. <strong style="color:var(--text)">The remaining traffic gap must be closed by non-organic channels</strong> (newsletter, cross-sell, extension, agency outreach). Organic is a compounding investment — it builds past Q3, not for it.
+    </div>
+  </div>
+
+  <div class="grid-3 mb-20">
+
+    <!-- Article Updates -->
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <div style="font-size:13px; font-weight:700; color:#fff;">✏️ Article Updates</div>
+        <span class="badge badge-green">Fastest wins</span>
+      </div>
+      <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:4px;">
+        <div style="font-size:36px; font-weight:800; color:var(--green);">10</div>
+        <div style="font-size:13px; color:var(--muted);">pages to update</div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Expected traffic lift: <strong style="color:var(--text);">+2,000–2,500 sessions/mo</strong></div>
+      <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Top priority pages (GSC data)</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--surface2); border-radius:6px; border-left:3px solid var(--green);">
+          <div style="font-weight:600; color:var(--text);">best-wordpress-accessibility-plugins</div>
+          <div style="color:var(--muted);">47K impressions · pos 8.6 · CTR 0.59% → target 2% · <strong style="color:var(--green)">+667 clicks/mo</strong></div>
+        </div>
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--surface2); border-radius:6px; border-left:3px solid var(--warn);">
+          <div style="font-weight:600; color:var(--text);">duplicate-ids-in-html</div>
+          <div style="color:var(--muted);">44K impressions · pos 7.3 · CTR 0.06% → target 1% · <strong style="color:var(--green)">+413 clicks/mo</strong></div>
+        </div>
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--surface2); border-radius:6px; border-left:3px solid var(--warn);">
+          <div style="font-weight:600; color:var(--text);">core-web-vitals-seo</div>
+          <div style="color:var(--muted);">41K impressions · pos 7.8 · CTR 0.09% → target 1% · <strong style="color:var(--green)">+373 clicks/mo</strong></div>
+        </div>
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--surface2); border-radius:6px; border-left:3px solid var(--muted);">
+          <div style="font-weight:600; color:var(--text);">best-automated-accessibility-testing-tools</div>
+          <div style="color:var(--muted);">18K impressions · pos 13.2 · CTR 0.14% → target 1% · <strong style="color:var(--green)">+154 clicks/mo</strong></div>
+        </div>
+        <div style="font-size:11.5px; padding:7px 10px; background:var(--surface2); border-radius:6px; border-left:3px solid var(--muted);">
+          <div style="font-weight:600; color:var(--text);">colour-contrast-accessibility</div>
+          <div style="color:var(--muted);">15K impressions · pos 11.4 · CTR 0.11% → target 1.5% · <strong style="color:var(--green)">+210 clicks/mo</strong></div>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;">+ 5 more: canonical-url-seo, rank-on-searchgpt, wordpress-accessibility, colour-contrast, ada-compliant-fonts</div>
+      </div>
+    </div>
+
+    <!-- New Landing Pages -->
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <div style="font-size:13px; font-weight:700; color:#fff;">🏗️ New Landing Pages</div>
+        <span class="badge badge-blue">Medium-term</span>
+      </div>
+      <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:4px;">
+        <div style="font-size:36px; font-weight:800; color:var(--blue);">18</div>
+        <div style="font-size:13px; color:var(--muted);">pages to build</div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Expected traffic: <strong style="color:var(--text);">+1,500–2,000 sessions/mo</strong> by Sep (avg 100/page)</div>
+      <div style="display:flex; flex-direction:column; gap:5px;">
+        <div style="font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px;">Modules (5)</div>
+        <div style="font-size:11.5px; color:var(--muted); padding-left:8px;">Accessibility Checker · Performance Monitor · SEO Audit · Quality Checker · Uptime Monitor</div>
+        <div style="font-size:11px; font-weight:700; color:var(--accent2); text-transform:uppercase; letter-spacing:0.5px; margin:6px 0 2px;">Features (6)</div>
+        <div style="font-size:11.5px; color:var(--muted); padding-left:8px;">Page Inspector · Real User Monitoring · Jira Integration · WCAG AAA · Core Web Vitals · Manual Checklist</div>
+        <div style="font-size:11px; font-weight:700; color:var(--pink); text-transform:uppercase; letter-spacing:0.5px; margin:6px 0 2px;">Compliance (4)</div>
+        <div style="font-size:11.5px; color:var(--muted); padding-left:8px;">WCAG 2.2 · ADA Compliance · EAA · Section 508</div>
+        <div style="font-size:11px; font-weight:700; color:var(--purple); text-transform:uppercase; letter-spacing:0.5px; margin:6px 0 2px;">ICP (1)</div>
+        <div style="font-size:11.5px; color:var(--muted); padding-left:8px;">WebYes for Agencies</div>
+        <div style="font-size:11px; font-weight:700; color:var(--warn); text-transform:uppercase; letter-spacing:0.5px; margin:6px 0 2px;">Comparison (2 new — 3 exist)</div>
+        <div style="font-size:11.5px; color:var(--muted); padding-left:8px;">vs UserWay · vs AudioEye <span style="color:var(--border)">· (Silktide, SiteImprove, Accessibe already live)</span></div>
+      </div>
+    </div>
+
+    <!-- New Articles -->
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <div style="font-size:13px; font-weight:700; color:#fff;">📝 New Articles</div>
+        <span class="badge badge-amber">Compounding</span>
+      </div>
+      <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:4px;">
+        <div style="font-size:36px; font-weight:800; color:var(--warn);">9</div>
+        <div style="font-size:13px; color:var(--muted);">articles (3/month)</div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Expected traffic: <strong style="color:var(--text);">+500–900 sessions/mo</strong> by Sep (July articles only ranking)</div>
+      <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Avg traffic per article (from GSC)</div>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; padding:6px 0; border-bottom:1px solid var(--border)">
+          <span style="color:var(--muted)">Top performer (e.g. chrome extensions post)</span>
+          <span style="color:var(--text); font-weight:600;">~200 clicks/mo</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; padding:6px 0; border-bottom:1px solid var(--border)">
+          <span style="color:var(--muted)">Average article</span>
+          <span style="color:var(--text); font-weight:600;">~30–80 clicks/mo</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; padding:6px 0;">
+          <span style="color:var(--muted)">New article (3-month window)</span>
+          <span style="color:var(--text); font-weight:600;">~50–100 clicks/mo</span>
+        </div>
+      </div>
+      <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Priority topics</div>
+      <div style="font-size:11.5px; color:var(--muted); line-height:1.8;">
+        EAA compliance guide · WCAG 2.2 what's new · Website accessibility audit guide · ADA website checklist · Core Web Vitals 2026 · Accessibility for agencies · How to fix [specific WCAG errors] series
+      </div>
+    </div>
+  </div>
+
+  <!-- Traffic projection summary -->
+  <div class="card mb-32" style="background:var(--surface2);">
+    <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:16px;">📈 Organic Traffic Projection — By September 2026</div>
+    <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:0; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+      <div style="padding:12px 14px; border-right:1px solid var(--border); background:var(--surface);">
+        <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:6px;">Baseline (now)</div>
+        <div style="font-size:22px; font-weight:800; color:var(--warn);">3,604</div>
+        <div style="font-size:11px; color:var(--muted);">sessions/mo</div>
+      </div>
+      <div style="padding:12px 14px; border-right:1px solid var(--border); background:var(--surface);">
+        <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:6px;">+ Article updates</div>
+        <div style="font-size:22px; font-weight:800; color:var(--green);">+2,250</div>
+        <div style="font-size:11px; color:var(--muted);">10 pages · midpoint est.</div>
+      </div>
+      <div style="padding:12px 14px; border-right:1px solid var(--border); background:var(--surface);">
+        <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:6px;">+ Landing pages</div>
+        <div style="font-size:22px; font-weight:800; color:var(--blue);">+1,750</div>
+        <div style="font-size:11px; color:var(--muted);">18 pages · 100/page avg</div>
+      </div>
+      <div style="padding:12px 14px; border-right:1px solid var(--border); background:var(--surface);">
+        <div style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:6px;">+ New articles</div>
+        <div style="font-size:22px; font-weight:800; color:var(--warn);">+700</div>
+        <div style="font-size:11px; color:var(--muted);">9 articles · July batch ranks</div>
+      </div>
+      <div style="padding:12px 14px; background:rgba(34,197,94,0.08); border-left:2px solid var(--green);">
+        <div style="font-size:10px; color:var(--green); text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:6px;">Projected total</div>
+        <div style="font-size:22px; font-weight:800; color:var(--green);">~8,300</div>
+        <div style="font-size:11px; color:var(--muted);">sessions/mo by Sep</div>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
+      <div style="padding:12px 14px; border-radius:8px; background:rgba(34,197,94,0.06); border:1px solid rgba(34,197,94,0.2); font-size:12px; color:var(--muted);">
+        ✅ <strong style="color:var(--text)">Organic MRR contribution by Sep:</strong> 8,300 sessions × 2.5% signup × 3% paid × $46 ARPU ≈ <strong style="color:var(--green)">~$29 additional MRR/month</strong> from organic alone — meaningful pipeline but not the $4K gap closer.
+      </div>
+      <div style="padding:12px 14px; border-radius:8px; background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); font-size:12px; color:var(--muted);">
+        ⚠️ <strong style="color:var(--text)">Traffic target gap:</strong> ~39K sessions needed, ~8.3K achievable from organic. <strong style="color:var(--danger)">Remaining ~31K sessions/month must be offset by higher CVR, newsletter, cross-sell, and agency outreach</strong> — channels that don't require new organic traffic.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ROADMAP ===== -->
+  <div class="section-title">3-Month Execution Roadmap</div>
+
+  <div class="card mb-32" style="padding:0; overflow:hidden">
+    <div class="roadmap-grid">
+      <div class="roadmap-header">
+        <div>Initiative Area</div>
+        <div>🗓 July 2026<br><span style="font-weight:400;color:var(--muted)">Target: +$1,333 MRR</span></div>
+        <div>🗓 August 2026<br><span style="font-weight:400;color:var(--muted)">Target: +$1,333 MRR</span></div>
+        <div>🗓 September 2026<br><span style="font-weight:400;color:var(--muted)">Target: $5,000 MRR ✓</span></div>
+      </div>
+
+      <div class="roadmap-row">
+        <div><span class="roadmap-label" style="color:#60a5fa">🔍 SEO / Content</span></div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Accessibility module page live</div></div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Performance &amp; SEO module pages live</div></div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Agency landing page published</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>AccessiYes competitor pages (v1)</div></div>
+        </div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Quality &amp; Uptime module pages live</div></div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Competitor comparison pages (full set)</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>AEO content: WCAG explainers, FAQ pages</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>Free tool landing pages</div></div>
+        </div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>Performance review, update underperformers</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>New long-tail content from ranking data</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>AEO coverage audit &amp; optimization</div></div>
+        </div>
+      </div>
+
+      <div class="roadmap-row">
+        <div><span class="roadmap-label" style="color:#f472b6">🔗 AccessiYes Integration</span></div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Update AccessiYes WP landing page</div></div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>accessiyes.com website refresh live</div></div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>CookieYes cross-sell email (list segment)</div></div>
+        </div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>Integration announcement blog post</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>Second cross-sell email (non-openers)</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>Track cross-sell attribution in GA4</div></div>
+        </div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-low"></span><div>Cross-sell performance review</div></div>
+          <div class="roadmap-item"><span class="dot dot-low"></span><div>Optimize landing pages based on data</div></div>
+        </div>
+      </div>
+
+      <div class="roadmap-row">
+        <div><span class="roadmap-label" style="color:#4ade80">🚀 Product-Led Growth</span></div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Audit free → trial → paid funnel in GA4</div></div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Design upgrade prompts at feature gates</div></div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Launch free user email nurture sequence</div></div>
+        </div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>Trial → paid conversion sequence live</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>A/B test trial CTA copy &amp; duration</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>WP plugin in-app upgrade prompt</div></div>
+        </div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>CVR review: measure free → paid lift</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>Scale winning experiment variant</div></div>
+        </div>
+      </div>
+
+      <div class="roadmap-row">
+        <div><span class="roadmap-label" style="color:#c084fc">🏢 Agency Channel</span></div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-high"></span><div>"WebYes for Agencies" page live</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>LinkedIn agency content series: week 1–4</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>G2 / Capterra review outreach (agency customers)</div></div>
+        </div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>First expert interview recorded &amp; published</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>Agency case study (1 customer spotlight)</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>LinkedIn content series: week 5–8</div></div>
+        </div>
+        <div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>Second expert interview published</div></div>
+          <div class="roadmap-item"><span class="dot dot-medium"></span><div>Agency referral mechanic (if applicable)</div></div>
+          <div class="roadmap-item"><span class="dot dot-low"></span><div>Agency channel MRR attribution review</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ===== KEY ASSUMPTIONS & NEXT STEPS ===== -->
+  <div class="section-title">Assumptions &amp; Open Questions</div>
+
+  <div class="grid-2 mb-32">
+    <div class="card">
+      <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:12px">📌 Modelling Assumptions</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:8px;">
+        <li style="font-size:12.5px; color:var(--muted)">• Current MRR modelled at <strong style="color:var(--text)">~$1,000</strong> (midpoint of $500–$2K range)</li>
+        <li style="font-size:12.5px; color:var(--muted)">• Weighted avg ARPU: <strong style="color:var(--warn)">$38/mo</strong> at current mix (70% WA) → <strong style="color:var(--green)">$47/mo</strong> at target mix (60% WebYes). Each customer buys one subscription only.</li>
+        <li style="font-size:12.5px; color:var(--muted)">• Annual plan effective MRR = 1/12 of annual price (~83% of monthly rate, ~17% less per month)</li>
+        <li style="font-size:12.5px; color:var(--muted)">• Plan term mix: <strong style="color:var(--text)">15% annual / 85% monthly</strong> (real data — WebYes 22% annual, WA 11% annual; 4 annual subs total across 27 paid customers). Trial duration changing from 3 → 7 days in coming weeks; expected to lift free-to-paid CVR above 3% baseline.</li>
+        <li style="font-size:12.5px; color:var(--muted)">• Newsletter subscriber counts are ballpark estimates: CookieYes ~2,000, WebToffee ~20,000.</li>
+        <li style="font-size:12.5px; color:var(--muted)">• Chrome extension: <strong style="color:var(--text)">1,514 installs</strong>, <strong style="color:var(--text)">2% signup CVR</strong> → ~30 free accounts → ~1 paid customer at 3% free-to-paid (~$29 MRR). Signup CVR improvement is the primary lever.</li>
+        <li style="font-size:12.5px; color:var(--muted)">• Visitor-to-signup CVR: <strong style="color:var(--text)">2.5%</strong> (typical SaaS freemium)</li>
+        <li style="font-size:12.5px; color:var(--muted)">• Free-to-paid CVR: <strong style="color:var(--text)">3%</strong> baseline, 5% target with PLG improvements</li>
+        <li style="font-size:12.5px; color:var(--muted)">• Channel % estimates are directional — validate monthly against GA4 + GSC data</li>
+        <li style="font-size:12.5px; color:var(--muted)">• WebYes Accessibility pricing: Pro $29, Enterprise $49 (lower ARPU → need volume)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:12px">❓ Open Questions (Needed to Sharpen Model)</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:8px;">
+        <li style="font-size:12.5px; color:var(--muted)">• What is the current free/paid customer split for each product?</li>
+        <li style="font-size:12.5px; color:var(--muted)">• What is the actual free-to-paid conversion rate today (in GA4)?</li>
+        <li style="font-size:12.5px; color:var(--muted)">• What is the CookieYes customer list size available for cross-sell?</li>
+        <li style="font-size:12.5px; color:var(--muted)">• webyes.com: <strong style="color:var(--text)">3,604 sessions/mo</strong>, 1,284 organic clicks, avg position 18–20, CTR 0.54% (June 2026 · GA4 + GSC). webyes-accessibility.com not yet in GSC.</li>
+        <li style="font-size:12.5px; color:var(--muted)">• How many agencies are current customers — and at what tier?</li>
+        <li style="font-size:12.5px; color:var(--muted)">• What is the exact WebYes module list for the feature pages? (User to share features folder)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note" style="margin-bottom:40px">
+    <strong>Next step:</strong> Share the WebYes features folder so we can scope the exact landing pages needed for programmatic SEO. Also confirm the current traffic and CVR baseline from GA4 so we can make the funnel math precise instead of estimated.
+  </div>
+
+</div>
+</body>
+</html>
